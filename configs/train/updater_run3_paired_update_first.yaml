@@ -1,0 +1,41 @@
+name: updater_run3_paired_update_first
+model:
+  model_path: models/Qwen/Qwen3.5-4B
+  dtype: bfloat16
+  load_in_4bit: false
+
+lora:
+  enabled: true
+  rank: 16
+  alpha: 32
+  dropout: 0.05
+  target_modules: ["q_proj", "k_proj", "v_proj", "o_proj", "up_proj", "down_proj", "gate_proj"]
+
+training:
+  seed: 7
+  device: cuda
+  gradient_checkpointing: true
+  state_token_count: 8
+  state_dropout: 0.0
+  task_head_hidden_size: 2560
+  history_chunk_tokens: 256
+  history_chunk_count: 10
+  query_max_tokens: 128
+  candidate_max_tokens: 128
+  qa_tasks_per_group: 4
+  update_tasks_per_group: 2
+  prepare_log_every: 5
+  qa_loss_weight: 0.5
+  update_loss_weight: 1.0
+  paired_update_loss_weight: 2.0
+  paired_update_margin: 1.0
+  learning_rate: 1.0e-4
+  weight_decay: 0.01
+  gradient_accumulation_steps: 1
+  num_epochs: 1
+  log_every: 10
+  train_tasks_path: data/update_tasks/train_updater_tasks.jsonl
+  val_tasks_path: data/update_tasks/val_updater_tasks.jsonl
+  resume_bundle_path: artifacts/train_updater/overnight_run1/statebridge_updater_modules.pt
+  resume_adapter_path: artifacts/train_updater/overnight_run1/updater_lora
+  output_dir: artifacts/train_updater/run3_paired_update_first

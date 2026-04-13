@@ -1,0 +1,29 @@
+name: executor_smoke
+model:
+  model_path: models/Qwen/Qwen3.5-4B
+  dtype: bfloat16
+  load_in_4bit: false
+
+lora:
+  enabled: false
+  rank: 8
+  alpha: 16
+  dropout: 0.05
+  target_modules: ["q_proj", "k_proj", "v_proj", "o_proj"]
+
+training:
+  seed: 7
+  device: cuda
+  gradient_checkpointing: true
+  prefix_token_count: 8
+  learning_rate: 2.0e-4
+  weight_decay: 0.01
+  num_epochs: 1
+  log_every: 1
+  train_limit: 2
+  val_limit: 2
+  train_state_cache_path: artifacts/prepare/val_states_smoke.pt
+  val_state_cache_path: artifacts/prepare/val_states_smoke.pt
+  train_tasks_path: data/standardized/val_qa.jsonl
+  val_tasks_path: data/standardized/val_qa.jsonl
+  output_dir: artifacts/train_executor/smoke

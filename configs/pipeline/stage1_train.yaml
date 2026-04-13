@@ -1,0 +1,16 @@
+name: stage1_train_pipeline
+steps:
+  - name: train_updater
+    script: scripts/train/train_updater.py
+    config: configs/train/updater_lora.yaml
+  - name: extract_train_states
+    script: scripts/prepare/extract_updater_states.py
+    config: configs/prepare/extract_updater_states_train.yaml
+  - name: extract_val_states
+    script: scripts/prepare/extract_updater_states.py
+    config: configs/prepare/extract_updater_states.yaml
+  - name: train_executor
+    script: scripts/train/train_executor.py
+    config: configs/train/executor_lora.yaml
+
+report_path: artifacts/pipeline/stage1_train_report.json

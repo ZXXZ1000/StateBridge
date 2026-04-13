@@ -1,0 +1,24 @@
+# Virtual environment
+.venv/
+
+# Python
+__pycache__/
+*.pyc
+*.egg-info/
+dist/
+build/
+
+# Data directory (entire)
+data/
+
+# Models directory (entire)
+models/
+
+# Artifacts directory (entire)
+artifacts/
+
+# OS
+.DS_Store
+
+# Logs
+*.log

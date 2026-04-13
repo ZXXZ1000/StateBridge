@@ -1,0 +1,16 @@
+model:
+  model_path: models/Qwen/Qwen3.5-4B
+  dtype: bfloat16
+  load_in_4bit: false
+
+extract:
+  device: cuda
+  history_chunk_tokens: 128
+  max_history_chunks: 2
+  limit: 2
+  log_every: 1
+  updater_bundle_path: artifacts/train_updater/smoke/statebridge_updater_modules.pt
+  updater_adapter_path: artifacts/train_updater/smoke/updater_lora
+  trajectory_path: data/trajectories/val_trajectories.jsonl
+  output_path: artifacts/prepare/val_states_smoke.pt
+  report_path: artifacts/prepare/val_states_smoke_report.json

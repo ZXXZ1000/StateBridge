@@ -1,0 +1,16 @@
+overwrite: false
+report_path: artifacts/prepare/migration_report.json
+migrations:
+  - source: /root/rivermind-data/.cache/huggingface/models--Qwen--Qwen3.5-4B/snapshots/851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a
+    target: models/Qwen/Qwen3.5-4B
+  - source: /root/rivermind-data/Mamba_Updater/data/personamem_v2_raw
+    target: data/personamem_v2_raw
+  - source: /root/rivermind-data/Mamba_Updater/data/week2_train_qa.jsonl
+    target: data/standardized/train_qa_legacy.jsonl
+  - source: /root/rivermind-data/Mamba_Updater/data/week2_val_qa.jsonl
+    target: data/standardized/val_qa_legacy.jsonl
+  - source: /root/rivermind-data/Mamba_Updater/data/week2_train_prev_histories.jsonl
+    target: data/standardized/train_prev_histories_legacy.jsonl
+  - source: /root/rivermind-data/Mamba_Updater/data/week2_val_prev_histories.jsonl
+    target: data/standardized/val_prev_histories_legacy.jsonl
+

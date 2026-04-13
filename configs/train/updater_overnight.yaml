@@ -1,0 +1,35 @@
+name: updater_overnight_run1
+model:
+  model_path: models/Qwen/Qwen3.5-4B
+  dtype: bfloat16
+  load_in_4bit: false
+
+lora:
+  enabled: true
+  rank: 16
+  alpha: 32
+  dropout: 0.05
+  target_modules: ["q_proj", "k_proj", "v_proj", "o_proj", "up_proj", "down_proj", "gate_proj"]
+
+training:
+  seed: 7
+  device: cuda
+  gradient_checkpointing: true
+  state_token_count: 8
+  state_dropout: 0.0
+  task_head_hidden_size: 2560
+  history_chunk_tokens: 256
+  max_history_chunks: 4
+  query_max_tokens: 128
+  candidate_max_tokens: 128
+  update_loss_weight: 2.0
+  learning_rate: 2.0e-4
+  weight_decay: 0.01
+  gradient_accumulation_steps: 1
+  num_epochs: 1
+  log_every: 1
+  train_limit: 3000
+  val_limit: 600
+  train_tasks_path: data/update_tasks/train_updater_tasks.jsonl
+  val_tasks_path: data/update_tasks/val_updater_tasks.jsonl
+  output_dir: artifacts/train_updater/overnight_run1

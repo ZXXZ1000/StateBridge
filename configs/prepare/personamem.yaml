@@ -1,0 +1,25 @@
+data:
+  raw_root: data/personamem_v2_raw
+  train_csv: benchmark/text/train.csv
+  val_csv: benchmark/text/val.csv
+  distance_bins: [0, 8192, 16384, 24576, 999999]
+  distance_labels: ["0-8k", "8-16k", "16-24k", "24k+"]
+  train_qa_output: data/standardized/train_qa.jsonl
+  val_qa_output: data/standardized/val_qa.jsonl
+  train_histories_output: data/standardized/train_histories.jsonl
+  val_histories_output: data/standardized/val_histories.jsonl
+  train_prev_histories_output: data/standardized/train_prev_histories.jsonl
+  val_prev_histories_output: data/standardized/val_prev_histories.jsonl
+  train_trajectories_output: data/trajectories/train_trajectories.jsonl
+  val_trajectories_output: data/trajectories/val_trajectories.jsonl
+  train_prev_trajectories_output: data/trajectories/train_prev_trajectories.jsonl
+  val_prev_trajectories_output: data/trajectories/val_prev_trajectories.jsonl
+  train_update_tasks_output: data/update_tasks/train_update_verification.jsonl
+  val_update_tasks_output: data/update_tasks/val_update_verification.jsonl
+  train_updater_tasks_output: data/update_tasks/train_updater_tasks.jsonl
+  val_updater_tasks_output: data/update_tasks/val_updater_tasks.jsonl
+
+prepare:
+  sample_seed: 7
+  include_history_text: true
+  report_path: artifacts/prepare/personamem_prepare_report.json

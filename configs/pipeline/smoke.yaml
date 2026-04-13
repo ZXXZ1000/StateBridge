@@ -1,0 +1,16 @@
+name: smoke_pipeline
+steps:
+  - name: prepare_personamem
+    script: scripts/prepare/prepare_personamem.py
+    config: configs/prepare/personamem.yaml
+  - name: train_updater
+    script: scripts/train/train_updater.py
+    config: configs/train/updater_smoke.yaml
+  - name: extract_states
+    script: scripts/prepare/extract_updater_states.py
+    config: configs/prepare/extract_updater_states_smoke.yaml
+  - name: train_executor
+    script: scripts/train/train_executor.py
+    config: configs/train/executor_smoke.yaml
+
+report_path: artifacts/pipeline/smoke_report.json

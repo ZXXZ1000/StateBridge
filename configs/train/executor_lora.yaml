@@ -1,0 +1,27 @@
+name: executor_lora_baseline
+model:
+  model_path: models/Qwen/Qwen3.5-4B
+  dtype: bfloat16
+  load_in_4bit: false
+
+lora:
+  enabled: false
+  rank: 16
+  alpha: 32
+  dropout: 0.05
+  target_modules: ["q_proj", "k_proj", "v_proj", "o_proj", "up_proj", "down_proj", "gate_proj"]
+
+training:
+  seed: 7
+  device: cuda
+  gradient_checkpointing: true
+  prefix_token_count: 8
+  learning_rate: 2.0e-4
+  weight_decay: 0.01
+  num_epochs: 1
+  log_every: 10
+  train_state_cache_path: artifacts/prepare/train_states.pt
+  val_state_cache_path: artifacts/prepare/val_states.pt
+  train_tasks_path: data/standardized/train_qa.jsonl
+  val_tasks_path: data/standardized/val_qa.jsonl
+  output_dir: artifacts/train_executor/run1
