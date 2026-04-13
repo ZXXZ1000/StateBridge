@@ -1,109 +1,174 @@
 # StateBridge
 
-StateBridge 是一个有状态的双模型记忆架构。
+[![Python](https://img.shields.io/badge/Python-3.11+-blue.svg)](https://www.python.org/)
+[![License](https://img.shields.io/badge/License-Apache%202.0-green.svg)](LICENSE)
 
-它不再把记忆核心交给 `Mamba`，而是使用两个 `Qwen3.5-4B`：
+StateBridge is a **stateful dual-model memory architecture** built on Qwen3.5-4B.
 
-- `Updater`：负责把连续输入压缩并更新到固定长度 `state_t`
-- `Executor`：负责读取当前 `state_t` 并回答问题
+Instead of relying on Mamba for memory compression, StateBridge uses two Qwen3.5-4B models with distinct roles:
 
-整个系统的核心循环是：
+- **Updater**: Compresses continuous input streams and updates a fixed-length `state_t`
+- **Executor**: Reads the current `state_t` and answers queries
 
-`state_t + chunk_t -> Updater -> state_{t+1}`
+The core loop is:
 
-`state_t + query -> Executor -> answer`
+```
+state_t + chunk_t → Updater → state_{t+1}
+state_t + query   → Executor → answer
+```
 
-这里的 `state_t` 不是 KV cache，而是一组固定长度的连续 memory tokens。
+Here `state_t` is **not** a KV cache — it's a set of fixed-length continuous memory tokens.
 
-这条线的目标不是发明新的基础模型架构，而是构建一种新的有状态记忆系统架构：
+## Key Features
 
-- 状态显式存在
-- 更新与回答分工明确
-- 输入历史不会无限累积
-- 状态可以被训练成“保留有效事实、覆盖失效事实、忽略噪声”
+- **Explicit state**: State exists as a concrete tensor, not implicit KV cache
+- **Division of labor**: Update and answer are handled by separate models
+- **Bounded memory**: Input history doesn't grow indefinitely
+- **Trainable semantics**: State can be trained to retain valid facts, overwrite outdated ones, and ignore noise
 
-## 当前主线
+## Architecture
 
-- Backbone：`Qwen3.5-4B`
-- Memory form：固定长度 memory tokens
-- Training source：`PersonaMem-v2`
-- Primary objective：训练 `Updater` 学会持续更新 `state_t`
+```
+┌─────────────────────────────────────────────────────────┐
+│                    StateBridge                           │
+├──────────────────────┬──────────────────────────────────┤
+│      Updater         │           Executor               │
+│  (Qwen3.5-4B)        │        (Qwen3.5-4B)              │
+│                      │                                  │
+│  Input: state_t      │   Input: state_t + query         │
+│        + chunk_t     │                                  │
+│                      │   Output: answer                 │
+│  Output: state_{t+1} │                                  │
+└──────────────────────┴──────────────────────────────────┘
+```
 
-## 当前阶段
+## Quick Start
 
-当前仓库已经完成第一版最小实现，并跑通了仓内 smoke 闭环：
+### Prerequisites
 
-1. 资源迁移到 `StateBridge/models` 与 `StateBridge/data`
-2. PersonaMem-v2 重构为 trajectory / update task
-3. `Updater` smoke 训练
-4. updater state 抽取
-5. `Executor` smoke 训练
+- Python 3.11+
+- CUDA 12.x (for GPU support)
 
-当前产物已落在：
+### Installation
 
-- `artifacts/prepare/`
-- `artifacts/train_updater/smoke/`
-- `artifacts/train_executor/smoke/`
+```bash
+# Clone the repository
+git clone https://github.com/ZXXZ1000/StateBridge.git
+cd StateBridge
 
-## 目录原则
+# Create virtual environment
+python -m venv .venv
+source .venv/bin/activate
 
-StateBridge 后续会作为独立开源库维护，因此要求：
+# Install dependencies
+pip install -r requirements.txt
+pip install -e .
+```
 
-- 模型权重最终放在仓库自己的 `models/` 路径下
-- 数据最终放在仓库自己的 `data/` 路径下
-- 配置只引用仓库内部路径
-- 不再依赖 `Mamba_Updater` 中的路径作为运行时前提
+### Usage
 
-具体路径规范见：
+Run the smoke test to verify the pipeline:
 
-- [docs/00_docs_index.md](/root/rivermind-data/StateBridge/docs/00_docs_index.md)
-- [docs/01_path_layout.md](/root/rivermind-data/StateBridge/docs/01_path_layout.md)
-- [docs/02_architecture.md](/root/rivermind-data/StateBridge/docs/02_architecture.md)
-- [docs/03_personamem_training.md](/root/rivermind-data/StateBridge/docs/03_personamem_training.md)
-- [docs/04_implementation_order.md](/root/rivermind-data/StateBridge/docs/04_implementation_order.md)
-- [docs/05_resource_migration.md](/root/rivermind-data/StateBridge/docs/05_resource_migration.md)
-- [docs/06_runtime_contract.md](/root/rivermind-data/StateBridge/docs/06_runtime_contract.md)
-- [docs/07_training_strategy.md](/root/rivermind-data/StateBridge/docs/07_training_strategy.md)
-- [docs/08_state_interface.md](/root/rivermind-data/StateBridge/docs/08_state_interface.md)
-- [docs/09_data_formats.md](/root/rivermind-data/StateBridge/docs/09_data_formats.md)
+```bash
+python scripts/pipeline/run_smoke.py --config configs/pipeline/smoke.yaml
+```
 
-## 当前可用脚本
+## Project Structure
 
-### 环境准备
+```
+StateBridge/
+├── configs/                  # Configuration files
+│   ├── pipeline/             # Pipeline configurations
+│   ├── prepare/              # Data preparation configs
+│   └── train/                # Training configurations
+├── data/                     # Dataset storage (git-ignored)
+├── docs/                     # Documentation
+├── models/                   # Model weights (git-ignored)
+├── scripts/                  # Executable scripts
+│   ├── eval/                 # Evaluation scripts
+│   ├── prepare/              # Data preparation scripts
+│   ├── setup/                # Environment setup
+│   └── train/                # Training scripts
+├── src/statebridge/          # Main source code
+│   ├── data/                 # Data loading utilities
+│   ├── executor/             # Executor model
+│   ├── training/             # Training utilities
+│   └── updater/              # Updater model
+├── artifacts/                # Training artifacts (git-ignored)
+├── pyproject.toml            # Project configuration
+└── requirements.txt          # Python dependencies
+```
 
-- `scripts/setup/bootstrap_env.sh`
+## Available Scripts
 
-示例：
+### Environment Setup
 
 ```bash
 bash scripts/setup/bootstrap_env.sh
 source .venv/bin/activate
 ```
 
-### 准备阶段
-
-- `scripts/prepare/migrate_resources.py`
-- `scripts/prepare/prepare_personamem.py`
-- `scripts/prepare/extract_updater_states.py`
-
-### 训练阶段
-
-- `scripts/train/train_updater.py`
-- `scripts/train/train_executor.py`
-
-### 评测阶段
-
-- `scripts/eval/eval_updater.py`
-- `scripts/eval/eval_executor.py`
-
-### 闭环 smoke
-
-- `scripts/pipeline/run_smoke.py`
-
-示例：
+### Data Preparation
 
 ```bash
-bash scripts/setup/bootstrap_env.sh
-source .venv/bin/activate
+python scripts/prepare/migrate_resources.py
+python scripts/prepare/prepare_personamem.py
+python scripts/prepare/extract_updater_states.py
+```
+
+### Training
+
+```bash
+python scripts/train/train_updater.py --config configs/train/updater_smoke.yaml
+python scripts/train/train_executor.py --config configs/train/executor_smoke.yaml
+```
+
+### Evaluation
+
+```bash
+python scripts/eval/eval_updater.py
+python scripts/eval/eval_executor.py
+```
+
+### Full Pipeline
+
+```bash
 python scripts/pipeline/run_smoke.py --config configs/pipeline/smoke.yaml
+```
+
+## Current Status
+
+- [x] Resource migration to `models/` and `data/`
+- [x] PersonaMem-v2 trajectory / update task restructuring
+- [x] Updater smoke training
+- [x] Updater state extraction
+- [x] Executor smoke training
+
+## Training Data
+
+This project uses **PersonaMem-v2** as the primary training source. See [docs/03_personamem_training.md](docs/03_personamem_training.md) for details.
+
+## Documentation
+
+Comprehensive documentation is available in the `docs/` directory:
+
+- [Path Layout](docs/01_path_layout.md)
+- [Architecture](docs/02_architecture.md)
+- [Training Strategy](docs/07_training_strategy.md)
+- [State Interface](docs/08_state_interface.md)
+
+## License
+
+This project is licensed under the Apache License 2.0. See [LICENSE](LICENSE) for details.
+
+## Citation
+
+If you use this code in your research, please cite:
+
+```bibtex
+@software{statebridge2026,
+  title = {StateBridge: A Stateful Dual-Model Memory Architecture},
+  year = {2026},
+  url = {https://github.com/ZXXZ1000/StateBridge}
+}
 ```
